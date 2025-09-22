@@ -70,6 +70,17 @@ public class UserController {
         throw new UserNotFoundException("User not found - " + userId);
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @DeleteMapping("/{userId}")
+    public void deleteUser(@PathVariable @Min(value = 1) long userId) {
+        users.stream()
+                .filter(user -> user.getId() == userId)
+                .findFirst()
+                .orElseThrow(() -> new UserNotFoundException("User not found - " + userId));
+
+        users.removeIf(user -> user.getId() == userId);
+    }
+
     private User convertToUser(long id, UserRequest userRequest) {
         return new User(
                 id,
