@@ -56,6 +56,20 @@ public class UserController {
         users.add(user);
     }
 
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PutMapping("/{userId}")
+    public User updateUser(@PathVariable @Min(value = 1) long userId, @Valid @RequestBody UserRequest userRequest) {
+        for (int i = 0; i < users.size(); i++) {
+            if (users.get(i).getId() == userId) {
+                User updatedUser = convertToUser(userId, userRequest);
+                users.set(i, updatedUser);
+                return updatedUser;
+            }
+        }
+
+        throw new UserNotFoundException("User not found - " + userId);
+    }
+
     private User convertToUser(long id, UserRequest userRequest) {
         return new User(
                 id,
