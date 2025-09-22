@@ -2,6 +2,8 @@ package dev.soraweew.users.controller;
 
 import dev.soraweew.users.exception.UserNotFoundException;
 import dev.soraweew.users.model.User;
+import dev.soraweew.users.request.UserRequest;
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -42,5 +44,26 @@ public class UserController {
                 .filter(user -> user.getId() == userId)
                 .findFirst()
                 .orElseThrow(() -> new UserNotFoundException("User not found - " + userId));
+    }
+
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping
+    public void createUser(@Valid @RequestBody UserRequest userRequest) {
+        long id = users.isEmpty() ? 1 : users.getLast().getId() + 1;
+
+        User user = convertToUser(id, userRequest);
+
+        users.add(user);
+    }
+
+    private User convertToUser(long id, UserRequest userRequest) {
+        return new User(
+                id,
+                userRequest.getName(),
+                userRequest.getUsername(),
+                userRequest.getEmail(),
+                userRequest.getPhone(),
+                userRequest.getWebsite()
+        );
     }
 }
