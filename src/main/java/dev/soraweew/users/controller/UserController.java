@@ -1,0 +1,46 @@
+package dev.soraweew.users.controller;
+
+import dev.soraweew.users.exception.UserNotFoundException;
+import dev.soraweew.users.model.User;
+import jakarta.validation.constraints.Min;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@RestController
+@RequestMapping("/users")
+public class UserController {
+    private final List<User> users = new ArrayList<>();
+
+    public UserController() {
+        initializeUsers();
+    }
+
+    private void initializeUsers() {
+        users.addAll(List.of(
+                new User(1, "Leanne Graham", "Bret", "Sincere@april.biz",
+                        "1-770-736-8031 x56442", "hildegard.org"),
+                new User(2, "Ervin Howell", "Antonette", "Shanna@melissa.tv",
+                        "010-692-6593 x09125", "anastasia.net"),
+                new User(3, "Clementine Bauch", "Samantha", "Nathan@yesenia.net",
+                        "1-463-123-4447", "ramiro.info")
+        ));
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping
+    public List<User> getUsers() {
+        return users;
+    }
+
+    @ResponseStatus(HttpStatus.OK)
+    @GetMapping("/{userId}")
+    public User getUserById(@PathVariable @Min(value = 1) long userId) {
+        return users.stream()
+                .filter(user -> user.getId() == userId)
+                .findFirst()
+                .orElseThrow(() -> new UserNotFoundException("User not found - " + userId));
+    }
+}
