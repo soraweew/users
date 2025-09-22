@@ -7,7 +7,7 @@ import jakarta.validation.constraints.Size;
 public class UserRequest {
 
     @NotBlank
-    @Size(min = 2, max = 30)
+    @Size(min = 1, max = 30)
     private String name;
 
     @NotBlank
